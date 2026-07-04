@@ -1,0 +1,67 @@
+{
+  "files_created": [
+    "backend/pyproject.toml",
+    "backend/requirements.txt",
+    "backend/app/__init__.py",
+    "backend/app/main.py",
+    "backend/app/core/__init__.py",
+    "backend/app/core/config.py",
+    "backend/app/api/__init__.py",
+    "backend/app/models/__init__.py",
+    "backend/app/schemas/__init__.py",
+    "backend/app/services/__init__.py",
+    "backend/app/db/__init__.py",
+    "backend/app/db/base.py",
+    "backend/app/db/session.py",
+    "backend/tests/__init__.py",
+    "backend/tests/conftest.py"
+  ],
+  "files_modified": [],
+  "decisions": [
+    {
+      "what": "Poetry-style pyproject.toml with grouped deps and tool configs",
+      "why": "Spec explicitly requested Poetry project layout with dev group, black/ruff/mypy/pytest tool configs and specified version constraints"
+    },
+    {
+      "what": "requirements.txt uses >= constraints from pyproject",
+      "why": "Poetry-lock file not yet generated; spec allows using the same >= constraints from pyproject.toml until poetry export is available"
+    },
+    {
+      "what": "structlog configured at module import in app/main.py",
+      "why": "Spec asked for structlog setup and logging configured on module load; kept logging config self-contained in main.py to avoid depending on not-yet-created core/logging.py"
+    },
+    {
+      "what": "CORS middleware attached with empty origin list as placeholder",
+      "why": "Spec explicitly asked for a placeholder to be configured later, without importing Settings for CORS values"
+    },
+    {
+      "what": "Settings use Pydantic v2 field_validator with driver-prefix checks",
+      "why": "Spec required validation for required fields and URL formats; validated allowed async DB drivers and redis schemes"
+    },
+    {
+      "what": "Base class uses declared_attr.directive for snake_case __tablename__",
+      "why": "SQLAlchemy 2.x pattern for auto-generating table names from CamelCase class names as specified"
+    },
+    {
+      "what": "TimestampMixin uses server_default=func.now() with onupdate for updated_at",
+      "why": "Spec required created_at and updated_at with DateTime(timezone=True) defaulting to func.now()"
+    },
+    {
+      "what": "get_db yields AsyncSession with rollback on exception and always closes",
+      "why": "Standard FastAPI dependency pattern; spec asked for proper error handling and connection pool configuration"
+    },
+    {
+      "what": "conftest uses sqlite+aiosqlite in-memory for test DB",
+      "why": "Provides isolated per-test schema without external Postgres dependency; matches asyncpg-compatible AsyncSession interface"
+    },
+    {
+      "what": "conftest overrides get_db via app.dependency_overrides fixture",
+      "why": "Spec explicitly requested override_get_db fixture for FastAPI dependency injection in tests"
+    }
+  ],
+  "tools_used": [
+    "Read",
+    "Grep",
+    "Write"
+  ]
+}
